@@ -90,6 +90,28 @@ def talk():
     return f'<div class="talk">{"".join(b)}</div>' if b else ''
 DIALOG=DIALOG.replace('{TALK}',talk())
 
+HERO_FORM='''<aside class="hform" id="enquire" aria-labelledby="hfT">
+        <form novalidate data-endpoint="/api/lead" data-lead>
+          <p class="label">Counselling</p>
+          <h2 id="hfT">Book a counselling <em>session.</em></h2>
+          <p class="s">Leave your number and a counsellor will call or WhatsApp you, in English or Malayalam.</p>
+          <div class="field"><label class="label" for="h-name">Your name</label><input id="h-name" name="fullname" autocomplete="name" required></div>
+          <div class="field"><label class="label" for="h-mobile">Mobile number (WhatsApp)</label><input id="h-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91" required></div>
+          <div class="hform__two">
+            <div class="field"><label class="label" for="h-who">You are</label><select id="h-who" name="who" required><option value="">Choose one</option><option>Final-year student</option><option>Graduate, looking for work</option><option>Working in accounts</option><option>Parent or guardian</option><option>Other</option></select></div>
+            <div class="field"><label class="label" for="h-lang">Talk to me in</label><select id="h-lang" name="lang"><option>English</option><option>Malayalam</option></select></div>
+          </div>
+          <div class="field field--c"><input type="checkbox" id="h-consent" name="consent"><label for="h-consent">I agree that Numentis may contact me about this enquiry by phone, WhatsApp or email.</label></div>
+          <p class="err" role="alert"></p>
+          <button class="btn btn--primary" type="submit">Book counselling <span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></button>
+        </form>
+        <div class="done" hidden>
+          <p class="label">Counselling</p>
+          <h2>Thank you.</h2>
+          <p class="s">A counsellor will call or WhatsApp you shortly, in English or Malayalam.</p>
+        </div>
+      </aside>'''
+
 def footer():
     return '''<footer class="foot">
   <div class="wrap">
@@ -153,13 +175,18 @@ home+=f'''<main id="main">
   <div class="hero__ruled"></div><div class="hero__grain"></div><div class="hero__lit" aria-hidden="true"><i></i></div>
   <div class="wrap">
     <div class="hero__eyebrow" data-in="1"><p class="label">Numentis Skills Lab</p><p class="label">Calicut</p></div>
-    <h1 aria-label="From degree to desk."><span class="ln" aria-hidden="true"><span>From degree</span></span><span class="ln" aria-hidden="true"><span><em>to desk.</em></span></span></h1>
-    <div class="hero__row">
-      <p class="hero__lead" data-in="2">Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one.</p>
-      <div>
-        <div class="hero__act"><a class="btn btn--primary" href="#" data-counsel>Book counselling <span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a><a class="btn btn--line" href="#programme">See the programme</a></div>
-        <p class="label hero__note">In person in Calicut — Batch dates will be announced soon.</p>
+    <div class="hero__grid">
+      <div class="hero__main">
+        <h1 aria-label="From degree to desk."><span class="ln" aria-hidden="true"><span>From degree</span></span><span class="ln" aria-hidden="true"><span><em>to desk.</em></span></span></h1>
+        <div class="hero__row">
+          <p class="hero__lead" data-in="2">Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one.</p>
+          <div class="hero__sub">
+            <div class="hero__act"><a class="btn btn--line" href="#programme">See the programme</a></div>
+            <p class="label hero__note">In person in Calicut — Batch dates will be announced soon.</p>
+          </div>
+        </div>
       </div>
+      {HERO_FORM}
     </div>
   </div>
   <div class="ticker" aria-hidden="true"><div class="ticker__track">{tick}</div></div>

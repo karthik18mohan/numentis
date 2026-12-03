@@ -99,33 +99,40 @@ if(menu&&ob){
   d.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
 }
 
-/* counselling dialog (preview: not connected to any lead system) */
+/* lead forms: the hero form on the home page and the counselling dialog */
+function wireLead(form,done){
+  if(!form)return;var err=$('.err',form);
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var ok=form.elements.fullname.value.trim().length>1&&/^[+0-9 ()-]{8,16}$/.test(form.elements.mobile.value.trim())&&form.elements.who.value&&form.elements.consent.checked;
+    if(!ok){err.textContent='Please fill in the marked fields and tick the consent box.';return}
+    var ep=form.getAttribute('data-endpoint'),doneMsg=$('.s',done);
+    if(!ep){form.hidden=true;done.hidden=false;return}
+    var q=new URLSearchParams(location.search),btn=$('button[type=submit]',form);
+    var data={name:form.elements.fullname.value.trim(),mobile:form.elements.mobile.value.trim(),who:form.elements.who.value,language:form.elements.lang?form.elements.lang.value:'',consent:'yes',page:location.href,source:q.get('utm_source')||'',medium:q.get('utm_medium')||'',campaign:q.get('utm_campaign')||'',time:new Date().toISOString()};
+    btn.disabled=true;err.textContent='';
+    fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok)throw new Error('rejected');
+      doneMsg.textContent=j.delivered?'A counsellor will call or WhatsApp you shortly, in English or Malayalam.':'Preview: the lead system is not connected yet, so nothing was sent.';
+      form.hidden=true;done.hidden=false;
+    }).catch(function(){btn.disabled=false;err.textContent='Could not send. Please try again.'});
+  });
+}
+var hform=$('.hform');
+if(hform)wireLead($('form',hform),$('.done',hform));
+var adLink=/^\/book\/?$/.test(location.pathname)||/(^|[?&#])book(=|&|$)/.test(location.search+location.hash);
 var dlg=$('#counsel');
 if(dlg&&typeof dlg.showModal==='function'){
   $$('[data-counsel]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();closeMenu();dlg.showModal()})});
   $$('[data-close]',dlg).forEach(function(b){b.addEventListener('click',function(){dlg.close()})});
   dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
-  var form=$('form',dlg),err=$('.err',dlg);
-  form.addEventListener('submit',function(e){
-    e.preventDefault();
-    var ok=form.elements.fullname.value.trim().length>1&&/^[+0-9 ()-]{8,16}$/.test(form.elements.mobile.value.trim())&&form.elements.who.value&&form.elements.consent.checked;
-    if(!ok){err.textContent='Please fill in the marked fields and tick the consent box.';return}
-    var ep=form.getAttribute('data-endpoint'),doneMsg=$('.done .s',dlg);
-    if(!ep){form.hidden=true;$('.done',dlg).hidden=false;return}
-    var q=new URLSearchParams(location.search),btn=$('button[type=submit]',form);
-    var data={name:form.elements.fullname.value.trim(),mobile:form.elements.mobile.value.trim(),who:form.elements.who.value,language:form.elements.lang.value,consent:'yes',page:location.href,source:q.get('utm_source')||'',medium:q.get('utm_medium')||'',campaign:q.get('utm_campaign')||'',time:new Date().toISOString()};
-    btn.disabled=true;err.textContent='';
-    fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json()}).then(function(j){
-      if(!j.ok)throw new Error('rejected');
-      doneMsg.textContent=j.delivered?'A counsellor will call or WhatsApp you shortly, in English or Malayalam.':'Preview: the lead system is not connected yet, so nothing was sent.';
-      form.hidden=true;$('.done',dlg).hidden=false;
-    }).catch(function(){btn.disabled=false;err.textContent='Could not send. Please try again.'});
-  });
-  /* ad links: /book, ?book or #book open the form straight away */
-  if(/^\/book\/?$/.test(location.pathname)||/(^|[?&#])book(=|&|$)/.test(location.search+location.hash)){dlg.showModal()}
+  wireLead($('form',dlg),$('.done',dlg));
+  /* ad links: /book, ?book or #book go straight to a form (the hero form on the home page, otherwise the dialog) */
+  if(adLink&&!hform)dlg.showModal();
 }else{
   $$('[data-counsel]').forEach(function(b){b.setAttribute('href','#counsel-fallback')});
 }
+if(adLink&&hform){var r=hform.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)hform.scrollIntoView({block:'start'})}
 /* AI voice assistant (ElevenLabs): the widget script loads only after a click */
 $$('[data-voice]').forEach(function(b){b.addEventListener('click',function(){
   if(dlg&&dlg.open)dlg.close();

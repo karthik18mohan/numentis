@@ -360,3 +360,40 @@ dialog::backdrop{background:rgba(15,20,25,.72)}
   .hero .ticker{position:relative;margin-top:32px}
 }
 @media (max-width:900px){.hero__act{height:auto;flex-wrap:wrap}.hero__note{margin-top:20px}.hero__row{grid-template-columns:1fr;align-items:start}.hero__row>div{min-height:0;display:block;margin-top:24px}.hero__act{justify-content:flex-start}.hero__note{text-align:left}.hero__lead{max-width:none}}
+/* v5 hero: lead form beside the headline, visible without scrolling */
+.hero__grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,410px);gap:clamp(32px,4vw,64px);align-items:start}
+.hero__main{min-width:0}
+.hero__row{display:block}
+.hero__lead{max-width:30em}
+.hero__sub{display:flex;align-items:flex-start;gap:24px;margin-top:var(--rl);min-height:var(--rl)}
+.hero__sub .hero__act{justify-content:flex-start;height:var(--rl)}
+.hero__sub .hero__note{text-align:left;white-space:nowrap}
+.hform{margin-top:var(--rl);background:var(--paper);color:var(--ink);border-radius:6px;padding:clamp(18px,1.7vw,26px);position:relative}
+.hform h2{font-size:clamp(1.5rem,1.9vw,1.9rem);margin-top:6px;color:var(--ink)}
+.hform h2 em{color:var(--terra)}
+.hform .label{color:rgba(15,20,25,.72)}
+.hform p.s{margin-top:8px;font-size:14px;line-height:1.45;color:rgba(15,20,25,.8)}
+.hform .field{margin-top:12px}
+.hform .field label{margin-bottom:6px}
+.hform .field input,.hform .field select{min-height:44px}
+.hform__two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hform .field--c label{font-size:13px}
+.hform .err{margin-top:8px;min-height:1em}
+.hform .btn{width:100%;margin-top:4px;min-height:50px}
+.hform .done h2{margin-top:6px}
+.hform .done .s{margin-top:12px}
+@media (max-height:760px) and (min-width:901px){.hform p.s{display:none}.hform .field{margin-top:10px}}
+@media (max-width:900px){
+  .hero{height:auto;min-height:0}
+  .hero__grid{display:flex;flex-direction:column;gap:0}
+  .hero__main{display:contents}
+  .hero h1{order:1}
+  .hform{order:2;margin-top:24px}
+  .hero__row{order:3;margin-top:28px}
+  .hero__sub{flex-direction:column;gap:16px;margin-top:20px}
+  .hero__sub .hero__act{height:auto}
+  .hero__sub .hero__note{white-space:normal;margin-top:0;top:0}
+  .hero .ticker{position:relative;margin-top:32px}
+}
+@media (max-width:900px){.hform p.s{display:none}.hform{margin-top:16px;padding:18px}.hform .field{margin-top:10px}.hform__two{gap:10px}.hform select{padding:0 10px}}
+@media (max-width:340px){.hform__two{grid-template-columns:1fr;gap:0}}

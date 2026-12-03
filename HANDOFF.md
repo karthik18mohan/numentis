@@ -93,3 +93,11 @@ Owner: Karthik (freelance web developer; data scientist by day). Client: a new c
 - CSS, JS and fonts are cached for a year. After editing `assets/site.css` or `assets/site.js`, always run `python tools/build_v2.py`: it stamps their URLs with `?v=<hash>` so visitors get the new file. If a font file ever changes, give it a new file name.
 - Hero spotlight moves with `transform` only and pauses when off screen; the grain sits under it so nothing re-blends per frame. Progress rule uses CSS scroll-driven animation where supported, JS once per frame elsewhere.
 - Measured on the live site (headless Chrome): desktop hero 45 fps with stutters, now 60; desktop main text visible at 2.2 s, now 0.54 s; page weight 309 KB, now 253 KB (rupee font 58 KB to 1.5 KB).
+
+## 12. Hero lead form (3 Dec 2026, `skills-lab-v2` only)
+
+- The home hero now has the counselling form beside the headline (`HERO_FORM` in `tools/build_v2.py`, styles under "v5 hero" in `assets/site.css`). It is fully visible without scrolling at 1280x720 and up, and on a 390x844 phone (the form moves under the headline; the intro text follows it).
+- Hero "Book counselling" button removed (the form replaces it); "See the programme" and the batch note stay. Header and other "Book counselling" buttons still open the dialog.
+- Both forms post to `/api/lead` through `wireLead()` in `assets/site.js`. Ad links (`/book`, `?book`, `#book`) on the home page now land on the hero form instead of opening the dialog; on the programme page they still open the dialog.
+- AI-model student posters from Numentis social media: not added. The social page could not be found or opened from the session, and the brand manual says no imagery of people. Needs the handle or the image files, plus the client's OK to override the manual.
+- Not yet brought over to `skills-lab-v2-ai`.
