@@ -126,32 +126,20 @@ if(dlg&&typeof dlg.showModal==='function'){
 }else{
   $$('[data-counsel]').forEach(function(b){b.setAttribute('href','#counsel-fallback')});
 }
-/* AI voice assistant (ElevenLabs): pick a language, then the widget script loads and the call starts in that language */
-var vl=$('#vlang'),voiceId='';
-function startVoice(lang){
-  var w=$('elevenlabs-convai');
-  if(w&&w.getAttribute('override-language')!==lang){w.remove();w=null}
-  if(!w){
-    w=d.createElement('elevenlabs-convai');w.setAttribute('agent-id',voiceId);w.setAttribute('override-language',lang);d.body.appendChild(w);
-    if(!$('script[data-convai]')){var s=d.createElement('script');s.src='https://unpkg.com/@elevenlabs/convai-widget-embed';s.async=true;s.setAttribute('data-convai','');d.head.appendChild(s)}
+/* AI voice assistant (ElevenLabs): the widget script loads only after a click */
+$$('[data-voice]').forEach(function(b){b.addEventListener('click',function(){
+  if(dlg&&dlg.open)dlg.close();
+  if(!$('elevenlabs-convai')){
+    var w=d.createElement('elevenlabs-convai');w.setAttribute('agent-id',b.getAttribute('data-voice'));d.body.appendChild(w);
+    var s=d.createElement('script');s.src='https://unpkg.com/@elevenlabs/convai-widget-embed';s.async=true;d.head.appendChild(s);
   }
   d.body.classList.add('voice-on');
   /* one click = one call: press the widget's own "Start a call" once it has loaded */
   var n=0,t=setInterval(function(){
-    var x=$('elevenlabs-convai'),sr=x&&x.shadowRoot,go=sr&&sr.querySelector('button[aria-label="Start a call"]');
+    var w=$('elevenlabs-convai'),sr=w&&w.shadowRoot,go=sr&&sr.querySelector('button[aria-label="Start a call"]');
     if(go){clearInterval(t);go.click()}else if(++n>50)clearInterval(t);
   },200);
   $$('.talk [data-voice]').forEach(function(x){x.textContent='Assistant ready, bottom right of the screen'});
-}
-$$('[data-voice]').forEach(function(b){b.addEventListener('click',function(){
-  if(dlg&&dlg.open)dlg.close();
-  voiceId=b.getAttribute('data-voice');
-  if(vl&&typeof vl.showModal==='function')vl.showModal();else startVoice('en');
 })});
-if(vl){
-  $$('[data-close]',vl).forEach(function(b){b.addEventListener('click',function(){vl.close()})});
-  vl.addEventListener('click',function(e){if(e.target===vl)vl.close()});
-  $$('[data-lang]',vl).forEach(function(b){b.addEventListener('click',function(){vl.close();startVoice(b.getAttribute('data-lang'))})});
-}
 update();
 })();

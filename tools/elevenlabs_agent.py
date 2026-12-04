@@ -28,8 +28,8 @@ FIRST = ('Hello, I am the Numentis Skills Lab AI assistant. I can answer questio
          'Accounts Executive programme or book a counselling call for you. How can I help?')
 VOICE_RULES = '''
 ## Channel: voice call on the website
-- The caller chose the language of this call (English, Malayalam, Hindi or Kannada). Always reply in that language and in its own
-  script: Malayalam in Malayalam script, Hindi in Devanagari, Kannada in Kannada script. Never answer in Tamil. Keep programme
+- Detect the language the caller speaks (English, Malayalam, Hindi or Kannada) and reply in that same language, in its own
+  script: Malayalam in Malayalam script, Hindi in Devanagari, Kannada in Kannada script. Never answer in Tamil. If the caller switches language, switch with them. Keep programme
   names, software names and numbers such as TallyPrime, GST and TDS as they are.
 - Speak naturally, in short sentences. Say amounts in words, for example "fifty thousand rupees".
 - To book counselling: ask for the caller's name and mobile number, read the number back to confirm it, ask whether
@@ -99,12 +99,12 @@ def main():
         'name': 'Numentis Skills Lab assistant',
         'conversation_config': {
             'agent': {'first_message': FIRST, 'language': LANG,
-                      'prompt': {'prompt': kb + VOICE_RULES, 'tool_ids': tool_ids, **({'llm': LLM} if LLM else {})}},
+                      'prompt': {'prompt': kb + VOICE_RULES, 'tool_ids': tool_ids,
+                                 # auto-detects the caller's language and switches to it (no picker on the site)
+                                 'built_in_tools': {'language_detection': {'name': 'language_detection', 'description': '', 'params': {'system_tool_type': 'language_detection'}}}, **({'llm': LLM} if LLM else {})}},
             **({'tts': {'model_id': TTS_MODEL}} if TTS_MODEL else {}),
             'language_presets': {c: {'overrides': {'agent': {'first_message': m, 'language': c}}} for c, m in PRESETS.items()},
         },
-        # lets the website start a call in the language the visitor picked
-        'platform_settings': {'overrides': {'conversation_config_override': {'agent': {'language': True, 'first_message': False}}}},
     }
     if state.get('agent_id'):
         call('PATCH', f"/agents/{state['agent_id']}", cfg)

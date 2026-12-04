@@ -360,8 +360,3 @@ dialog::backdrop{background:rgba(15,20,25,.72)}
   .hero .ticker{position:relative;margin-top:32px}
 }
 @media (max-width:900px){.hero__act{height:auto;flex-wrap:wrap}.hero__note{margin-top:20px}.hero__row{grid-template-columns:1fr;align-items:start}.hero__row>div{min-height:0;display:block;margin-top:24px}.hero__act{justify-content:flex-start}.hero__note{text-align:left}.hero__lead{max-width:none}}
-
-/* voice language picker */
-.vlang{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.vlang .btn{width:100%;margin:0;justify-content:center}
-#vlang .dlg .btn{margin-top:0}
