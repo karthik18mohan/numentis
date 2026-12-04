@@ -133,7 +133,19 @@ def dock():
         call=f'<button type="button" class="dock__b" data-counsel aria-label="Request a call back" title="Request a call back">{CALL_SVG}</button>'
     return f'<div class="dock" role="group" aria-label="Contact">{wa}{call}</div>\n'
 
-SCRIPT=dock()+f'<script src="/assets/site.js?v={V("site.js")}" defer></script>\n</body>\n</html>\n'
+VOICE_LANGS=[('en','English','en'),('ml','മലയാളം','ml'),('hi','हिन्दी','hi'),('kn','ಕನ್ನಡ','kn')]
+def vlang():
+    if not VOICE_AGENT_ID: return ''
+    opts=''.join(f'<button type="button" class="btn btn--line" data-lang="{c}" lang="{l}">{n}</button>' for c,n,l in VOICE_LANGS)
+    return f'''<dialog id="vlang" aria-labelledby="vlT">
+  <div class="dlg">
+    <div class="dlg__top"><div><p class="label">AI assistant</p><h2 id="vlT">Choose a <em>language.</em></h2></div><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
+    <p class="s">The assistant will listen and reply in the language you pick.</p>
+    <div class="vlang">{opts}</div>
+  </div>
+</dialog>
+'''
+SCRIPT=vlang()+dock()+f'<script src="/assets/site.js?v={V("site.js")}" defer></script>\n</body>\n</html>\n'
 
 TASKS=[('JV','Post sales and purchase entries','TallyPrime'),('BRS','Reconcile the bank statement','Excel'),('GST','Prepare the GST return','Supervised'),('TDS','Work out TDS and file it','Supervised'),('PAY','Run payroll with PF and ESI','Payroll'),('MEC','Close the month and report','Power BI')]
 TOOLS=['TallyPrime','Zoho Books','ERP','Excel','Power BI','GST','TDS','Payroll','PF','ESI']
