@@ -50,7 +50,7 @@ export const HANDOFF = '[[HANDOFF]]';
 export async function askAssistant(userText, userName) {
   const key = env('GEMINI_API_KEY');
   if (!key) return null;
-  const models = [env('GEMINI_MODEL') || 'gemini-3.8-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest'];
+  const models = [env('GEMINI_MODEL') || 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.8-flash'];
   const system = `${KB}\n\n## Channel\nYou are replying on WhatsApp${userName ? ` to ${userName}` : ''}. Each message arrives without the earlier conversation, so do not refer to "earlier". If this looks like the first message (a greeting or a general question), start by saying you are the Numentis Skills Lab AI assistant. When you must hand over to a human counsellor, reply with a short line saying a counsellor will message them, and end the reply with ${HANDOFF}.`;
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: system }] },
@@ -60,12 +60,13 @@ export async function askAssistant(userText, userName) {
   // Busy (429/5xx) or retired (404) models: try the next one, with a short pause.
   let r;
   for (const [i, model] of [...new Set(models)].entries()) {
-    if (i) await new Promise((ok) => setTimeout(ok, 800));
+    if (i) await new Promise((ok) => setTimeout(ok, 300));
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body,
-    });
+      signal: AbortSignal.timeout(i ? 6000 : 8000), // keep WhatsApp replies quick; a busy model falls through to the next
+    }).catch((e) => ({ ok: false, status: 504, text: async () => String(e) }));
     if (r.ok) break;
     console.error('gemini failed', model, r.status, (await r.text()).slice(0, 300));
     if (![404, 429, 500, 502, 503, 504].includes(r.status)) return null;

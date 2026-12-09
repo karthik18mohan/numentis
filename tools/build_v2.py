@@ -180,7 +180,7 @@ home+=f'''<main id="main">
         <div class="hero__row">
           <p class="hero__lead" data-in="2">Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one.</p>
           <div class="hero__sub">
-            <div class="hero__act"><a class="btn btn--line" href="#programme">See the programme</a></div>
+            <div class="hero__act"><a class="btn btn--line" href="#programme">See the programme <span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a></div>
             <p class="label hero__note">In person in Calicut — Batch dates will be announced soon.</p>
           </div>
         </div>
@@ -190,13 +190,6 @@ home+=f'''<main id="main">
   </div>
   <div class="ticker" aria-hidden="true"><div class="ticker__track">{tick}</div></div>
 </section>
-<div class="hero-after">
-  <div class="wrap">
-    <p class="hero__lead">Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one.</p>
-    <div class="hero__act"><a class="btn btn--line" href="#programme">See the programme</a></div>
-    <p class="label hero__note">In person in Calicut — Batch dates will be announced soon.</p>
-  </div>
-</div>
 
 <section class="sec pos" aria-labelledby="posL">
   <div class="wrap">
