@@ -67,7 +67,7 @@ DIALOG='''<dialog id="counsel" aria-labelledby="dlgT">
       <div class="dlg__top"><div><p class="label">Counselling</p><h2 id="dlgT">Book a counselling <em>session.</em></h2></div><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
       <p class="s">Leave your number and a counsellor will call or WhatsApp you, in English or Malayalam.</p>
       <div class="field"><label class="label" for="fullname">Your name</label><input id="fullname" name="fullname" autocomplete="name" required></div>
-      <div class="field"><label class="label" for="mobile">Mobile number (WhatsApp)</label><input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91" required></div>
+      <div class="field"><label class="label" for="mobile">Mobile number (WhatsApp)</label><input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number (WhatsApp), +91" required></div>
       <div class="field"><label class="label" for="who">You are</label><select id="who" name="who" required><option value="">Choose one</option><option>Final-year student</option><option>Graduate, looking for work</option><option>Working in accounts</option><option>Parent or guardian</option><option>Other</option></select></div>
       <div class="field"><label class="label" for="lang">Talk to me in</label><select id="lang" name="lang"><option>English</option><option>Malayalam</option></select></div>
       <div class="field field--c"><input type="checkbox" id="consent" name="consent"><label for="consent">I agree that Numentis may contact me about this enquiry by phone, WhatsApp or email.</label></div>
@@ -95,8 +95,8 @@ HERO_FORM='''<aside class="hform" id="enquire" aria-labelledby="hfT">
           <p class="label">Counselling</p>
           <h2 id="hfT">Book a counselling <em>session.</em></h2>
           <p class="s">Leave your number and a counsellor will call or WhatsApp you, in English or Malayalam.</p>
-          <div class="field"><label class="label" for="h-name">Your name</label><input id="h-name" name="fullname" autocomplete="name" required></div>
-          <div class="field"><label class="label" for="h-mobile">Mobile number (WhatsApp)</label><input id="h-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91" required></div>
+          <div class="field"><label class="label" for="h-name">Your name</label><input id="h-name" name="fullname" autocomplete="name" placeholder="Your name" required></div>
+          <div class="field"><label class="label" for="h-mobile">Mobile number (WhatsApp)</label><input id="h-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile (WhatsApp), +91" required></div>
           <div class="hform__two">
             <div class="field"><label class="label" for="h-who">You are</label><select id="h-who" name="who" required><option value="">Choose one</option><option>Final-year student</option><option>Graduate, looking for work</option><option>Working in accounts</option><option>Parent or guardian</option><option>Other</option></select></div>
             <div class="field"><label class="label" for="h-lang">Talk to me in</label><select id="h-lang" name="lang"><option>English</option><option>Malayalam</option></select></div>
@@ -191,6 +191,13 @@ home+=f'''<main id="main">
   </div>
   <div class="ticker" aria-hidden="true"><div class="ticker__track">{tick}</div></div>
 </section>
+<div class="hero-after">
+  <div class="wrap">
+    <p class="hero__lead">Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one.</p>
+    <div class="hero__act"><a class="btn btn--line" href="#programme">See the programme</a></div>
+    <p class="label hero__note">In person in Calicut — Batch dates will be announced soon.</p>
+  </div>
+</div>
 
 <section class="sec gap">
   <div class="wrap">
