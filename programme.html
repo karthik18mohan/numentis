@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=d45c1e32db">
+<link rel="stylesheet" href="/assets/site.css?v=0107248c74">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -24,7 +24,7 @@
     <nav class="nav" aria-label="Main">
       <a href="/">Home</a>
       <a href="/programme" aria-current="page">The programme</a>
-      <a href="/#admissions">Admissions</a>
+      <a href="/programme#admissions">Admissions</a>
       <a href="/programme#questions">Questions</a>
       <a class="btn btn--primary" href="#" data-counsel>Book counselling</a>
     </nav>
@@ -36,7 +36,7 @@
   <nav aria-label="Mobile">
     <a href="/">Home</a>
     <a href="/programme">The programme</a>
-    <a href="/#admissions">Admissions</a>
+    <a href="/programme#admissions">Admissions</a>
     <a href="/programme#questions">Questions</a>
   </nav>
   <a class="btn btn--primary" href="#" data-counsel>Book counselling</a>
@@ -110,7 +110,21 @@
   </div>
 </section>
 
-<section class="sec cta">
+<section class="sec steps" id="admissions">
+  <div class="wrap">
+    <p class="label" data-r>Admissions</p>
+    <h2 data-r>Three steps <em>to a seat.</em></h2>
+    <p class="steps__intro" data-r>Batch dates will be announced soon. Seats are limited, so counselling comes first.</p>
+    <div class="steps__grid">
+      <div class="steps__line"><i></i></div>
+      <div class="step"><span class="metric">01</span><h3>Talk to a counsellor</h3><p>In English or Malayalam, by phone, WhatsApp or in person. We check the programme fits you.</p></div>
+      <div class="step"><span class="metric">02</span><h3>Choose how to pay</h3><p><span class="rs">₹</span>50,000, or <span class="rs">₹</span>40,000 if you pay in full at once. Instalments are available.</p></div>
+      <div class="step"><span class="metric">03</span><h3>Confirm your seat</h3><p>Apply, confirm your seat, and join the batch when it starts.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--cream cta">
   <div class="wrap cta__grid">
     <div data-r><p class="label">Counselling</p><h2>Book a counselling <em>session.</em></h2></div>
     <div data-r style="--d:1"><p class="lead">Leave your number and a counsellor will call or WhatsApp you, in English or Malayalam.</p><a class="btn btn--primary" href="#" data-counsel>Book counselling <span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a></div>
@@ -156,6 +170,6 @@
   </div>
 </dialog>
 
-<script src="/assets/site.js?v=f380efc56c" defer></script>
+<script src="/assets/site.js?v=143ace4d97" defer></script>
 </body>
 </html>

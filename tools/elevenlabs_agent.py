@@ -17,10 +17,20 @@ SITE = (sys.argv[1] if len(sys.argv) > 1 else 'https://numentis.vercel.app').rst
 LANG = os.environ.get('VOICE_LANGUAGE', 'en')
 LLM = os.environ.get('VOICE_LLM', '')  # empty = ElevenLabs' default model
 
+PRESETS = {
+    'ml': 'ഹലോ, ഞാൻ Numentis Skills Lab-ന്റെ AI അസിസ്റ്റന്റാണ്. Accounts Executive പ്രോഗ്രാമിനെക്കുറിച്ചുള്ള ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകുകയോ നിങ്ങൾക്കായി ഒരു കൗൺസലിംഗ് കോൾ ബുക്ക് ചെയ്യുകയോ ചെയ്യാം. എങ്ങനെ സഹായിക്കാം?',
+    'hi': 'नमस्ते, यह Numentis Skills Lab का AI असिस्टेंट है। Accounts Executive प्रोग्राम के बारे में कोई भी सवाल पूछिए, या काउंसलिंग कॉल बुक कीजिए। बताइए, कैसे मदद करें?',
+    'kn': 'ನಮಸ್ಕಾರ, ಇದು Numentis Skills Lab ನ AI ಸಹಾಯಕ. Accounts Executive ಕೋರ್ಸ್ ಬಗ್ಗೆ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ, ಅಥವಾ ಕೌನ್ಸೆಲಿಂಗ್ ಕರೆ ಬುಕ್ ಮಾಡಿ. ನಾನು ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?',
+}
+TTS_MODEL = os.environ.get('VOICE_TTS_MODEL', '')  # set to a Malayalam-capable model id (Eleven v3 / v4) if the dashboard shows a different one
+
 FIRST = ('Hello, I am the Numentis Skills Lab AI assistant. I can answer questions about the '
          'Accounts Executive programme or book a counselling call for you. How can I help?')
 VOICE_RULES = '''
 ## Channel: voice call on the website
+- Detect the language the caller speaks (English, Malayalam, Hindi or Kannada) and reply in that same language, in its own
+  script: Malayalam in Malayalam script, Hindi in Devanagari, Kannada in Kannada script. Never answer in Tamil. If the caller switches language, switch with them. Keep programme
+  names, software names and numbers such as TallyPrime, GST and TDS as they are.
 - Speak naturally, in short sentences. Say amounts in words, for example "fifty thousand rupees".
 - To book counselling: ask for the caller's name and mobile number, read the number back to confirm it, ask whether
   Numentis may contact them by phone or WhatsApp, and only after a yes call the book_counselling tool.
@@ -54,7 +64,7 @@ def tool_config():
                 'properties': {
                     'name': prop("Caller's name"),
                     'mobile': prop("Caller's mobile number with country code, digits and + only, for example +919800000000"),
-                    'language': prop('English or Malayalam, whichever the caller prefers'),
+                    'language': prop('The language of the call: English, Malayalam, Hindi or Kannada'),
                     'who': prop('One line about the caller, for example final-year B.Com student, or parent'),
                     'consent': prop('The word yes, only after the caller agrees to be contacted'),
                     'source': prop('Always the word voice'),
@@ -89,7 +99,11 @@ def main():
         'name': 'Numentis Skills Lab assistant',
         'conversation_config': {
             'agent': {'first_message': FIRST, 'language': LANG,
-                      'prompt': {'prompt': kb + VOICE_RULES, 'tool_ids': tool_ids, **({'llm': LLM} if LLM else {})}},
+                      'prompt': {'prompt': kb + VOICE_RULES, 'tool_ids': tool_ids,
+                                 # auto-detects the caller's language and switches to it (no picker on the site)
+                                 'built_in_tools': {'language_detection': {'name': 'language_detection', 'description': '', 'params': {'system_tool_type': 'language_detection'}}}, **({'llm': LLM} if LLM else {})}},
+            **({'tts': {'model_id': TTS_MODEL}} if TTS_MODEL else {}),
+            'language_presets': {c: {'overrides': {'agent': {'first_message': m, 'language': c}}} for c, m in PRESETS.items()},
         },
     }
     if state.get('agent_id'):
