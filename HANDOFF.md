@@ -93,3 +93,23 @@ Owner: Karthik (freelance web developer; data scientist by day). Client: a new c
 - CSS, JS and fonts are cached for a year. After editing `assets/site.css` or `assets/site.js`, always run `python tools/build_v2.py`: it stamps their URLs with `?v=<hash>` so visitors get the new file. If a font file ever changes, give it a new file name.
 - Hero spotlight moves with `transform` only and pauses when off screen; the grain sits under it so nothing re-blends per frame. Progress rule uses CSS scroll-driven animation where supported, JS once per frame elsewhere.
 - Measured on the live site (headless Chrome): desktop hero 45 fps with stutters, now 60; desktop main text visible at 2.2 s, now 0.54 s; page weight 309 KB, now 253 KB (rupee font 58 KB to 1.5 KB).
+
+## 12. Hero lead form (3 Dec 2026, `skills-lab-v2` only)
+
+- The home hero now has the counselling form beside the headline (`HERO_FORM` in `tools/build_v2.py`, styles under "v5 hero" in `assets/site.css`). It is fully visible without scrolling at 1280x720 and up, and on a 390x844 phone (the form moves under the headline; the intro text follows it).
+- Hero "Book counselling" button removed (the form replaces it); "See the programme" and the batch note stay. Header and other "Book counselling" buttons still open the dialog.
+- Both forms post to `/api/lead` through `wireLead()` in `assets/site.js`. Ad links (`/book`, `?book`, `#book`) on the home page now land on the hero form instead of opening the dialog; on the programme page they still open the dialog.
+- AI-model student posters from Numentis social media: not added. The social page could not be found or opened from the session, and the brand manual says no imagery of people. Needs the handle or the image files, plus the client's OK to override the manual.
+- Brought over to `skills-lab-v2-ai` on 9 Dec 2026 (see section 13).
+
+## 13. Final home layout (9 Dec 2026, both branches)
+
+- Both branches now carry the same code; the only intended difference is `CONTACT_FEATURES` in `tools/build_v2.py` (True on `skills-lab-v2-ai`, False on `skills-lab-v2`) and the HTML generated from it. The hero counselling form is on both; the voice-assistant code is on both (it stays dormant when the flag is False).
+- Home, top to bottom: hero (ruled notebook, headline, counselling form, tool ticker; first screen ends exactly at the ticker), on phones the intro text / "See the programme" / batch note just below the ticker (`.hero-after`), brand position statement, programme summary, "If you studied commerce, start here.", booking section, footer.
+- Removed from home: "The gap" section and the six-task scroll-spy (JV, BRS, GST, TDS, PAY, MEC). Their CSS/JS is gone.
+- Brand position statement (text verbatim) now uses the gap section's look: paper background, large Fraunces, word-by-word light-up on scroll (words stay lit once lit), terracotta accent rules above and below that draw in, and the clause after the dash lights in Fraunces italic terracotta (`data-em` on `.pos__t`; split into words by `site.js`, a hidden `.sr` copy keeps it readable for screen readers).
+- Programme summary (`#programme`, `.prog`): "Basic Level / The Accounts Executive programme.", the six-module sentence, a "Full programme details" button to `/programme`, and the four existing stats (4 months, 6 modules, in person in Calicut, fee).
+- "Three steps to a seat." moved to the programme page (`/programme#admissions`, after Questions). Nav and mobile-menu "Admissions" now point there.
+- Tablet portrait (600-900px wide, 860px+ tall): the intro, button and batch note sit inside the hero under the form, so there is no empty band.
+- Hero motion: the cursor spotlight only runs on mouse devices (`(hover:hover) and (pointer:fine)`). On touch screens the ruled lines draw in left to right, top to bottom (about 1 s), then one soft band scans down the lines every 6.5 s (transform only, paused off screen and in a hidden tab). Nothing moves under reduced motion.
+- Checks: `/home/claude/fit.py` prints FIT at all 16 sizes; `qc.py` 47/47 (W6 now also checks that `#anchor` targets exist).

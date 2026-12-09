@@ -122,7 +122,13 @@ async def main():
             pth=l if l!='/' else '/index.html'
             if '.' not in pth.split('/')[-1]:pth+='.html'
             if not (SITE/pth.lstrip('/')).exists():bad.append(l)
-        rec('W6','Internal links/assets resolve',not bad,str(bad))
+        # in-page targets: /page#id and #id must point at an existing id
+        for fn in ('index.html','programme.html'):
+            src=files[fn]
+            for pg_,frag in re.findall(r'href="(/[^"#]*)?#([A-Za-z][\w-]*)"',src):
+                tgt=fn if not pg_ else ('index.html' if pg_=='/' else pg_.lstrip('/')+'.html')
+                if tgt in files and f'id="{frag}"' not in files[tgt]:bad.append((pg_ or fn)+'#'+frag)
+        rec('W6','Internal links/assets and #anchors resolve',not bad,str(bad))
         await b.close()
 asyncio.run(main())
 fails=[r for r in R if not r[2]]

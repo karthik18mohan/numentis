@@ -42,7 +42,7 @@ def header(page):
     <nav class="nav" aria-label="Main">
       <a href="/"{cur('home')}>Home</a>
       <a href="/programme"{cur('programme')}>The programme</a>
-      <a href="/#admissions">Admissions</a>
+      <a href="/programme#admissions">Admissions</a>
       <a href="/programme#questions">Questions</a>
       <a class="btn btn--primary" href="#" data-counsel>Book counselling</a>
     </nav>
@@ -54,7 +54,7 @@ def header(page):
   <nav aria-label="Mobile">
     <a href="/">Home</a>
     <a href="/programme">The programme</a>
-    <a href="/#admissions">Admissions</a>
+    <a href="/programme#admissions">Admissions</a>
     <a href="/programme#questions">Questions</a>
   </nav>
   <a class="btn btn--primary" href="#" data-counsel>Book counselling</a>
@@ -67,7 +67,7 @@ DIALOG='''<dialog id="counsel" aria-labelledby="dlgT">
       <div class="dlg__top"><div><p class="label">Counselling</p><h2 id="dlgT">Book a counselling <em>session.</em></h2></div><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
       <p class="s">Leave your number and a counsellor will call or WhatsApp you, in English or Malayalam.</p>
       <div class="field"><label class="label" for="fullname">Your name</label><input id="fullname" name="fullname" autocomplete="name" required></div>
-      <div class="field"><label class="label" for="mobile">Mobile number (WhatsApp)</label><input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91" required></div>
+      <div class="field"><label class="label" for="mobile">Mobile number (WhatsApp)</label><input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number (WhatsApp), +91" required></div>
       <div class="field"><label class="label" for="who">You are</label><select id="who" name="who" required><option value="">Choose one</option><option>Final-year student</option><option>Graduate, looking for work</option><option>Working in accounts</option><option>Parent or guardian</option><option>Other</option></select></div>
       <div class="field"><label class="label" for="lang">Talk to me in</label><select id="lang" name="lang"><option>English</option><option>Malayalam</option></select></div>
       <div class="field field--c"><input type="checkbox" id="consent" name="consent"><label for="consent">I agree that Numentis may contact me about this enquiry by phone, WhatsApp or email.</label></div>
@@ -89,6 +89,28 @@ def talk():
     if WHATSAPP_NUMBER:b.append(f'<a class="btn btn--line" href="https://wa.me/{WHATSAPP_NUMBER}?text=Hi" target="_blank" rel="noopener">Chat on WhatsApp</a>')
     return f'<div class="talk">{"".join(b)}</div>' if b else ''
 DIALOG=DIALOG.replace('{TALK}',talk())
+
+HERO_FORM='''<aside class="hform" id="enquire" aria-labelledby="hfT">
+        <form novalidate data-endpoint="/api/lead" data-lead>
+          <p class="label">Counselling</p>
+          <h2 id="hfT">Book a counselling <em>session.</em></h2>
+          <p class="s">Leave your number and a counsellor will call or WhatsApp you, in English or Malayalam.</p>
+          <div class="field"><label class="label" for="h-name">Your name</label><input id="h-name" name="fullname" autocomplete="name" placeholder="Your name" required></div>
+          <div class="field"><label class="label" for="h-mobile">Mobile number (WhatsApp)</label><input id="h-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile (WhatsApp), +91" required></div>
+          <div class="hform__two">
+            <div class="field"><label class="label" for="h-who">You are</label><select id="h-who" name="who" required><option value="">Choose one</option><option>Final-year student</option><option>Graduate, looking for work</option><option>Working in accounts</option><option>Parent or guardian</option><option>Other</option></select></div>
+            <div class="field"><label class="label" for="h-lang">Talk to me in</label><select id="h-lang" name="lang"><option>English</option><option>Malayalam</option></select></div>
+          </div>
+          <div class="field field--c"><input type="checkbox" id="h-consent" name="consent"><label for="h-consent">I agree that Numentis may contact me about this enquiry by phone, WhatsApp or email.</label></div>
+          <p class="err" role="alert"></p>
+          <button class="btn btn--primary" type="submit">Book counselling <span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></button>
+        </form>
+        <div class="done" hidden>
+          <p class="label">Counselling</p>
+          <h2>Thank you.</h2>
+          <p class="s">A counsellor will call or WhatsApp you shortly, in English or Malayalam.</p>
+        </div>
+      </aside>'''
 
 def footer():
     return '''<footer class="foot">
@@ -135,7 +157,6 @@ def dock():
 
 SCRIPT=dock()+f'<script src="/assets/site.js?v={V("site.js")}" defer></script>\n</body>\n</html>\n'
 
-TASKS=[('JV','Post sales and purchase entries','TallyPrime'),('BRS','Reconcile the bank statement','Excel'),('GST','Prepare the GST return','Supervised'),('TDS','Work out TDS and file it','Supervised'),('PAY','Run payroll with PF and ESI','Payroll'),('MEC','Close the month and report','Power BI')]
 TOOLS=['TallyPrime','Zoho Books','ERP','Excel','Power BI','GST','TDS','Payroll','PF','ESI']
 tick=''.join(f'<span>{t}</span>' for t in TOOLS*2)
 
@@ -153,56 +174,53 @@ home+=f'''<main id="main">
   <div class="hero__ruled"></div><div class="hero__grain"></div><div class="hero__lit" aria-hidden="true"><i></i></div>
   <div class="wrap">
     <div class="hero__eyebrow" data-in="1"><p class="label">Numentis Skills Lab</p><p class="label">Calicut</p></div>
-    <h1 aria-label="From degree to desk."><span class="ln" aria-hidden="true"><span>From degree</span></span><span class="ln" aria-hidden="true"><span><em>to desk.</em></span></span></h1>
-    <div class="hero__row">
-      <p class="hero__lead" data-in="2">Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one.</p>
-      <div>
-        <div class="hero__act"><a class="btn btn--primary" href="#" data-counsel>Book counselling <span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a><a class="btn btn--line" href="#programme">See the programme</a></div>
-        <p class="label hero__note">In person in Calicut — Batch dates will be announced soon.</p>
+    <div class="hero__grid">
+      <div class="hero__main">
+        <h1 aria-label="From degree to desk."><span class="ln" aria-hidden="true"><span>From degree</span></span><span class="ln" aria-hidden="true"><span><em>to desk.</em></span></span></h1>
+        <div class="hero__row">
+          <p class="hero__lead" data-in="2">Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one.</p>
+          <div class="hero__sub">
+            <div class="hero__act"><a class="btn btn--line" href="#programme">See the programme</a></div>
+            <p class="label hero__note">In person in Calicut — Batch dates will be announced soon.</p>
+          </div>
+        </div>
       </div>
+      {HERO_FORM}
     </div>
   </div>
   <div class="ticker" aria-hidden="true"><div class="ticker__track">{tick}</div></div>
 </section>
-
-<section class="sec gap">
+<div class="hero-after">
   <div class="wrap">
-    <p class="label" data-r>The gap</p>
-    <h2 data-r>Plenty of openings. <em>Few ready hands.</em></h2>
-    <p class="gap__t">Companies prefer people who can do the work from the first day. Most graduates have the degree, but have never posted a purchase bill, prepared a GST return or closed a month.</p>
-    <p class="gap__p" data-r>Skills Lab closes that gap by doing the work. You learn each task the way an accounts office runs it, on real documents and in the software offices use, with practitioners beside you.</p>
+    <p class="hero__lead">Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one.</p>
+    <div class="hero__act"><a class="btn btn--line" href="#programme">See the programme</a></div>
+    <p class="label hero__note">In person in Calicut — Batch dates will be announced soon.</p>
+  </div>
+</div>
+
+<section class="sec pos" aria-labelledby="posL">
+  <div class="wrap">
+    <div class="pos__rule" data-rule aria-hidden="true"><i></i></div>
+    <p class="label pos__l" id="posL" data-r>Brand position</p>
+    <p class="pos__t" data-em="—">Numentis is the finance services group for businesses that take finance seriously — and the next generation of professionals who will run them.</p>
+    <div class="pos__rule pos__rule--end" data-rule aria-hidden="true"><i></i></div>
   </div>
 </section>
 
-<section class="sec sec--cream" style="padding-block:clamp(56px,7vw,100px)">
+<section class="sec sec--cream prog" id="programme">
   <div class="wrap">
-    <p class="label" data-r>Brand position</p>
-    <p class="pos__t" data-r style="--d:1">Numentis is the finance services group for businesses that take finance seriously — and the next generation of professionals who will run them.</p>
-  </div>
-</section>
-
-<section class="sec" id="programme">
-  <div class="wrap">
-    <div class="glance">
-      <div class="glance__stick">
-        <p class="label">Basic Level</p>
-        <h2>The Accounts Executive <em>programme.</em></h2>
-        <p class="glance__sub">Six modules that follow money through a business: sales, purchases, books, banks, compliance and reporting, then a capstone and interview preparation.</p>
-        <div class="now" aria-hidden="true"><div class="now__n metric" id="nowN">01<small>/ 06</small></div><p class="now__t" id="nowT">Post sales and purchase entries</p></div>
-        <a class="btn btn--line glance__go" href="/programme">Full programme details <span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a>
-      </div>
-      <div>
-        <p class="label" style="margin-bottom:18px">The work</p>
-        <ul class="tasks">
-{''.join(f'<li data-n="{i+1:02d}" data-t="{t}"><span class="code">{c}</span><div><h3>{t}</h3><span class="tool label">{tool}</span></div></li>' for i,(c,t,tool) in enumerate(TASKS))}
-        </ul>
+    <div class="prog__top">
+      <div data-r><p class="label">Basic Level</p><h2>The Accounts Executive <em>programme.</em></h2></div>
+      <div data-r style="--d:1">
+        <p class="prog__sub">Six modules that follow money through a business: sales, purchases, books, banks, compliance and reporting, then a capstone and interview preparation.</p>
+        <a class="btn btn--primary prog__go" href="/programme">Full programme details <span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a>
       </div>
     </div>
 {stats()}
   </div>
 </section>
 
-<section class="sec sec--cream">
+<section class="sec who">
   <div class="wrap">
     <p class="label" data-r>Who it is for</p>
     <h2 class="who__h" data-r>If you studied commerce, <em>start here.</em></h2>
@@ -211,20 +229,6 @@ home+=f'''<main id="main">
       <li data-r style="--d:1"><span class="n">02</span><h3>Fresh B.Com, M.Com, BBA and MBA graduates</h3></li>
       <li data-r style="--d:2"><span class="n">03</span><h3>Junior accountants in their first two years at work</h3></li>
     </ul>
-  </div>
-</section>
-
-<section class="sec steps" id="admissions">
-  <div class="wrap">
-    <p class="label" data-r>Admissions</p>
-    <h2 data-r>Three steps <em>to a seat.</em></h2>
-    <p class="steps__intro" data-r>Batch dates will be announced soon. Seats are limited, so counselling comes first.</p>
-    <div class="steps__grid">
-      <div class="steps__line"><i></i></div>
-      <div class="step"><span class="metric">01</span><h3>Talk to a counsellor</h3><p>In English or Malayalam, by phone, WhatsApp or in person. We check the programme fits you.</p></div>
-      <div class="step"><span class="metric">02</span><h3>Choose how to pay</h3><p>₹50,000, or ₹40,000 if you pay in full at once. Instalments are available.</p></div>
-      <div class="step"><span class="metric">03</span><h3>Confirm your seat</h3><p>Apply, confirm your seat, and join the batch when it starts.</p></div>
-    </div>
   </div>
 </section>
 
@@ -310,7 +314,21 @@ prog+=f'''<main id="main">
   </div>
 </section>
 
-{cta().replace('sec sec--cream cta','sec cta')}
+<section class="sec steps" id="admissions">
+  <div class="wrap">
+    <p class="label" data-r>Admissions</p>
+    <h2 data-r>Three steps <em>to a seat.</em></h2>
+    <p class="steps__intro" data-r>Batch dates will be announced soon. Seats are limited, so counselling comes first.</p>
+    <div class="steps__grid">
+      <div class="steps__line"><i></i></div>
+      <div class="step"><span class="metric">01</span><h3>Talk to a counsellor</h3><p>In English or Malayalam, by phone, WhatsApp or in person. We check the programme fits you.</p></div>
+      <div class="step"><span class="metric">02</span><h3>Choose how to pay</h3><p>₹50,000, or ₹40,000 if you pay in full at once. Instalments are available.</p></div>
+      <div class="step"><span class="metric">03</span><h3>Confirm your seat</h3><p>Apply, confirm your seat, and join the batch when it starts.</p></div>
+    </div>
+  </div>
+</section>
+
+{cta()}
 </main>
 {footer()}
 {DIALOG}

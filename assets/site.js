@@ -26,7 +26,8 @@ if(intro){requestAnimationFrame(function(){requestAnimationFrame(function(){intr
 
 /* hero spotlight on the ruled paper: moved with transform only, paused when the hero is off screen */
 var hero=$('.hero'),lit=$('.hero__lit'),litIn=lit&&lit.firstElementChild;
-if(hero&&litIn){
+var fine=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+if(hero&&litIn&&fine){
   var R=280,P=52,W=0,H=0,mx=0,my=0,over=false,vis=true,raf=0,t0=null;
   /* P = line spacing (--rl); the inner layer is 560px + P tall, so P is read back from its height */
   var size=function(){W=hero.clientWidth;H=hero.clientHeight;P=parseFloat(getComputedStyle(litIn).height)-2*R||52};
@@ -47,15 +48,39 @@ if(hero&&litIn){
   }
 }
 
+/* touch screens: the ruled lines draw in left to right, top to bottom (about 1 s), then a soft band scans down
+   the ledger every 6.5 s. Transform only; paused off screen and in a hidden tab; nothing under reduced motion. */
+if(hero&&!fine&&!reduce){
+  var probe=d.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;height:var(--rl)';hero.appendChild(probe);
+  var rl=probe.getBoundingClientRect().height;hero.removeChild(probe);
+  var anchor=lit||hero.firstElementChild;
+  if(rl>4){
+    var hh=hero.clientHeight,n=Math.ceil(hh/rl),dr=d.createElement('div');dr.className='hero__draw';dr.setAttribute('aria-hidden','true');
+    var html='',step=Math.min(28,450/n);
+    for(var k=1;k<=n;k++)html+='<i style="top:'+(k*rl-1).toFixed(2)+'px;transition-delay:'+Math.round(k*step)+'ms"></i>';
+    dr.innerHTML=html;hero.insertBefore(dr,anchor.nextSibling);hero.classList.add('drawing');
+    requestAnimationFrame(function(){requestAnimationFrame(function(){dr.classList.add('on')})});
+    var scan=d.createElement('div');scan.className='hero__scan';scan.setAttribute('aria-hidden','true');scan.innerHTML='<i></i>';
+    var setSh=function(){hero.style.setProperty('--sh',hero.clientHeight+'px')};setSh();addEventListener('resize',setSh);
+    var hv=true,pv=!d.hidden,started=false;
+    var sync=function(){scan.classList.toggle('run',started&&hv&&pv)};
+    setTimeout(function(){hero.classList.remove('drawing');if(dr.parentNode)dr.parentNode.removeChild(dr);
+      hero.insertBefore(scan,anchor.nextSibling);started=true;sync()},Math.round(n*step)+650);
+    if('IntersectionObserver' in window)new IntersectionObserver(function(es){hv=es[0].isIntersecting;sync()}).observe(hero);
+    d.addEventListener('visibilitychange',function(){pv=!d.hidden;sync()});
+  }
+}
+
 /* reveal on scroll */
 var io='IntersectionObserver' in window&&!reduce?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'}):null;
-$$('[data-r],.steps__grid').forEach(function(el){io?io.observe(el):el.classList.add('in')});
+$$('[data-r],[data-rule],.steps__grid').forEach(function(el){io?io.observe(el):el.classList.add('in')});
 
 /* words light up as the paragraph passes through the viewport */
-var gap=$('.gap__t'),words=[];
+/* (brand position statement; words after the data-em marker light in italic terracotta) */
+var gap=$('.pos__t'),words=[];
 if(gap){
-  var txt=gap.textContent.trim().split(/\s+/);gap.setAttribute('aria-label',gap.textContent.trim());
-  gap.innerHTML=txt.map(function(w){return '<span class="w" aria-hidden="true">'+w+'</span>'}).join(' ');
+  var full=gap.textContent.trim(),txt=full.split(/\s+/),mark=gap.getAttribute('data-em'),em=false;
+  gap.innerHTML='<span class="sr">'+full+'</span>'+txt.map(function(w){var c='w'+(em?' em':'');if(w===mark)em=true;return '<span class="'+c+'" aria-hidden="true">'+w+'</span>'}).join(' ');
   words=$$('.w',gap);
 }
 var litN=-1;
@@ -64,20 +89,9 @@ function lightWords(r,vh){
   if(reduce){if(litN<0){words.forEach(function(w){w.classList.add('lit')});litN=words.length}return}
   var p=(vh*.92-r.top)/(r.height+vh*.22);if(r.bottom<vh*.75)p=1;p=Math.max(0,Math.min(1,p));
   var n=Math.round(p*words.length);
-  if(n===litN)return;litN=n;
+  if(n<=litN)return;litN=n;  /* once lit, words stay lit */
   words.forEach(function(w,i){w.classList.toggle('lit',i<n)});
 }
-
-/* scroll-spy on the six tasks */
-var tasks=$$('.tasks li'),nowN=$('#nowN'),nowT=$('#nowT');
-if(tasks.length&&'IntersectionObserver' in window){
-  var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
-    tasks.forEach(function(t){t.classList.remove('on')});e.target.classList.add('on');
-    if(nowN){nowN.firstChild.nodeValue=e.target.getAttribute('data-n')}
-    if(nowT){nowT.textContent=e.target.getAttribute('data-t')}
-  }})},{rootMargin:'-42% 0px -48% 0px'});
-  tasks.forEach(function(t){spy.observe(t)});
-}else{tasks.forEach(function(t){t.classList.add('on')})}
 
 /* count-up for the figures */
 var nums=$$('[data-count]');
@@ -101,33 +115,40 @@ if(menu&&ob){
   d.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
 }
 
-/* counselling dialog (preview: not connected to any lead system) */
+/* lead forms: the hero form on the home page and the counselling dialog */
+function wireLead(form,done){
+  if(!form)return;var err=$('.err',form);
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var ok=form.elements.fullname.value.trim().length>1&&/^[+0-9 ()-]{8,16}$/.test(form.elements.mobile.value.trim())&&form.elements.who.value&&form.elements.consent.checked;
+    if(!ok){err.textContent='Please fill in the marked fields and tick the consent box.';return}
+    var ep=form.getAttribute('data-endpoint'),doneMsg=$('.s',done);
+    if(!ep){form.hidden=true;done.hidden=false;return}
+    var q=new URLSearchParams(location.search),btn=$('button[type=submit]',form);
+    var data={name:form.elements.fullname.value.trim(),mobile:form.elements.mobile.value.trim(),who:form.elements.who.value,language:form.elements.lang?form.elements.lang.value:'',consent:'yes',page:location.href,source:q.get('utm_source')||'',medium:q.get('utm_medium')||'',campaign:q.get('utm_campaign')||'',time:new Date().toISOString()};
+    btn.disabled=true;err.textContent='';
+    fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok)throw new Error('rejected');
+      doneMsg.textContent=j.delivered?'A counsellor will call or WhatsApp you shortly, in English or Malayalam.':'Preview: the lead system is not connected yet, so nothing was sent.';
+      form.hidden=true;done.hidden=false;
+    }).catch(function(){btn.disabled=false;err.textContent='Could not send. Please try again.'});
+  });
+}
+var hform=$('.hform');
+if(hform)wireLead($('form',hform),$('.done',hform));
+var adLink=/^\/book\/?$/.test(location.pathname)||/(^|[?&#])book(=|&|$)/.test(location.search+location.hash);
 var dlg=$('#counsel');
 if(dlg&&typeof dlg.showModal==='function'){
   $$('[data-counsel]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();closeMenu();dlg.showModal()})});
   $$('[data-close]',dlg).forEach(function(b){b.addEventListener('click',function(){dlg.close()})});
   dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
-  var form=$('form',dlg),err=$('.err',dlg);
-  form.addEventListener('submit',function(e){
-    e.preventDefault();
-    var ok=form.elements.fullname.value.trim().length>1&&/^[+0-9 ()-]{8,16}$/.test(form.elements.mobile.value.trim())&&form.elements.who.value&&form.elements.consent.checked;
-    if(!ok){err.textContent='Please fill in the marked fields and tick the consent box.';return}
-    var ep=form.getAttribute('data-endpoint'),doneMsg=$('.done .s',dlg);
-    if(!ep){form.hidden=true;$('.done',dlg).hidden=false;return}
-    var q=new URLSearchParams(location.search),btn=$('button[type=submit]',form);
-    var data={name:form.elements.fullname.value.trim(),mobile:form.elements.mobile.value.trim(),who:form.elements.who.value,language:form.elements.lang.value,consent:'yes',page:location.href,source:q.get('utm_source')||'',medium:q.get('utm_medium')||'',campaign:q.get('utm_campaign')||'',time:new Date().toISOString()};
-    btn.disabled=true;err.textContent='';
-    fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json()}).then(function(j){
-      if(!j.ok)throw new Error('rejected');
-      doneMsg.textContent=j.delivered?'A counsellor will call or WhatsApp you shortly, in English or Malayalam.':'Preview: the lead system is not connected yet, so nothing was sent.';
-      form.hidden=true;$('.done',dlg).hidden=false;
-    }).catch(function(){btn.disabled=false;err.textContent='Could not send. Please try again.'});
-  });
-  /* ad links: /book, ?book or #book open the form straight away */
-  if(/^\/book\/?$/.test(location.pathname)||/(^|[?&#])book(=|&|$)/.test(location.search+location.hash)){dlg.showModal()}
+  wireLead($('form',dlg),$('.done',dlg));
+  /* ad links: /book, ?book or #book go straight to a form (the hero form on the home page, otherwise the dialog) */
+  if(adLink&&!hform)dlg.showModal();
 }else{
   $$('[data-counsel]').forEach(function(b){b.setAttribute('href','#counsel-fallback')});
 }
+if(adLink&&hform){var r=hform.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)hform.scrollIntoView({block:'start'})}
 /* AI voice assistant (ElevenLabs): the widget script loads only after a click */
 $$('[data-voice]').forEach(function(b){b.addEventListener('click',function(){
   if(dlg&&dlg.open)dlg.close();
