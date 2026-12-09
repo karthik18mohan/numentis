@@ -3,6 +3,8 @@
 var d=document,$=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||d).querySelectorAll(s))};
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 d.documentElement.classList.remove('no-js');d.documentElement.classList.add('js');
+/* first screen height for older in-app browsers without svh: measured once, and again on rotation */
+if(!(window.CSS&&CSS.supports&&CSS.supports('height','100svh'))){var setVh=function(){d.documentElement.style.setProperty('--vh100',innerHeight+'px')};setVh();addEventListener('orientationchange',function(){setTimeout(setVh,300)})}
 
 /* header + progress rule: scroll work runs at most once per frame, reads first, then writes */
 var head=$('.head'),bar=$('.progress'),scrolled=null,ticking=false;

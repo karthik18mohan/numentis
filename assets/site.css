@@ -360,3 +360,20 @@ dialog::backdrop{background:rgba(15,20,25,.72)}
   .hero .ticker{position:relative;margin-top:32px}
 }
 @media (max-width:900px){.hero__act{height:auto;flex-wrap:wrap}.hero__note{margin-top:20px}.hero__row{grid-template-columns:1fr;align-items:start}.hero__row>div{min-height:0;display:block;margin-top:24px}.hero__act{justify-content:flex-start}.hero__note{text-align:left}.hero__lead{max-width:none}}
+/* v6 fit: the first screen ends exactly at the tool ticker, on every browser and in Instagram / Facebook in-app browsers.
+   --vh100 is the small viewport height (100svh); site.js sets it from innerHeight where svh is not supported. */
+:root{--vh100:100vh}
+@supports (height:100svh){:root{--vh100:100svh}}
+.hero{height:calc(var(--vh100) - var(--hdr));min-height:470px}
+@media (max-width:900px){
+  .hero{--rl:clamp(17px,calc((var(--vh100) - var(--hdr)) * .041),26px);--hf:2.5;height:auto;min-height:calc(var(--vh100) - var(--hdr));padding-bottom:56px}
+  .hero h1{font-size:calc(var(--rl)*var(--hf))}
+  .hero__row{margin-top:var(--rl)}
+  .hero__row>div{margin-top:calc(var(--rl)*.75)}
+  .hero__lead{font-size:clamp(15px,calc(var(--rl)*.64),16.5px)}
+  .hero__act{flex-wrap:nowrap;gap:10px}
+  .hero__act .btn{width:auto;flex:1 1 0;min-height:46px;padding:0 10px;font-size:14px;white-space:nowrap}
+  .hero__note{margin-top:calc(var(--rl)*.6);font-size:11px;letter-spacing:.14em}
+  .hero .ticker{position:absolute;left:0;right:0;bottom:0;margin:0;padding:12px 0}
+}
+@media (max-width:339px){.hero__act{flex-wrap:wrap}.hero__act .btn{flex-basis:100%}}
