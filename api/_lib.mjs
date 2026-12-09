@@ -55,7 +55,7 @@ export async function askAssistant(userText, userName) {
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: 'user', parts: [{ text: userText.slice(0, 2000) }] }],
-    generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
+    generationConfig: { temperature: 0.3, maxOutputTokens: 800 },
   });
   // Busy (429/5xx) or retired (404) models: try the next one, with a short pause.
   let r;
@@ -65,11 +65,11 @@ export async function askAssistant(userText, userName) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body,
-      signal: AbortSignal.timeout(i ? 6000 : 8000), // keep WhatsApp replies quick; a busy model falls through to the next
+      signal: AbortSignal.timeout(i ? 9000 : 12000), // keep WhatsApp replies quick; a busy model falls through to the next
     }).catch((e) => ({ ok: false, status: 504, text: async () => String(e) }));
     if (r.ok) break;
     console.error('gemini failed', model, r.status, (await r.text()).slice(0, 300));
-    if (![404, 429, 500, 502, 503, 504].includes(r.status)) return null;
+    if (![400, 404, 429, 500, 502, 503, 504].includes(r.status)) return null;
   }
   if (!r.ok) return null;
   const j = await r.json();
