@@ -120,12 +120,12 @@ function wireLead(form,done){
   if(!form)return;var err=$('.err',form);
   form.addEventListener('submit',function(e){
     e.preventDefault();
-    var ok=form.elements.fullname.value.trim().length>1&&/^[+0-9 ()-]{8,16}$/.test(form.elements.mobile.value.trim())&&form.elements.who.value&&form.elements.consent.checked;
-    if(!ok){err.textContent='Please fill in the marked fields and tick the consent box.';return}
+    var ok=form.elements.fullname.value.trim().length>1&&/^[+0-9 ()-]{8,16}$/.test(form.elements.mobile.value.trim())&&form.elements.consent.checked;
+    if(!ok){err.textContent='Please add your name and mobile number, and tick the consent box.';return}
     var ep=form.getAttribute('data-endpoint'),doneMsg=$('.s',done);
     if(!ep){form.hidden=true;done.hidden=false;return}
     var q=new URLSearchParams(location.search),btn=$('button[type=submit]',form);
-    var data={name:form.elements.fullname.value.trim(),mobile:form.elements.mobile.value.trim(),who:form.elements.who.value,language:form.elements.lang?form.elements.lang.value:'',consent:'yes',page:location.href,source:q.get('utm_source')||'',medium:q.get('utm_medium')||'',campaign:q.get('utm_campaign')||'',time:new Date().toISOString()};
+    var data={name:form.elements.fullname.value.trim(),mobile:form.elements.mobile.value.trim(),who:form.elements.who?form.elements.who.value:'',language:form.elements.lang?form.elements.lang.value:'',consent:'yes',page:location.href,source:q.get('utm_source')||'',medium:q.get('utm_medium')||'',campaign:q.get('utm_campaign')||'',time:new Date().toISOString()};
     btn.disabled=true;err.textContent='';
     fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json()}).then(function(j){
       if(!j.ok)throw new Error('rejected');

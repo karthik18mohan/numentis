@@ -185,7 +185,7 @@ h3{font-family:var(--serif);font-weight:400;line-height:1.15;letter-spacing:-.02
 
 /* FOOTER */
 .foot{background:var(--ink);color:var(--paper);padding:clamp(56px,5.76vw,79.2px) 0 28px}
-.foot__grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start}
+.foot__grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
 .foot__brand img{width:220px;height:auto}
 .foot .tag{font-family:var(--serif);font-style:italic;font-size:1.7rem;letter-spacing:-.02em;font-variation-settings:"opsz" 144;margin-top:36px}
 .foot .about{margin-top:12px;color:var(--on-dark);max-width:26em}
@@ -520,3 +520,22 @@ dialog::backdrop{background:rgba(15,20,25,.72)}
   .hero__sub{margin-top:calc(var(--ah) * .04)}
   .hero .hero__act .btn{font-size:16px}
 }
+
+/* Dec 16 review fixes: trust strip, fee note, footer contact route, phone menu fits the screen */
+.trust{padding-block:clamp(56px,6vw,96px)}
+.trust__t{font-family:var(--serif);font-weight:400;font-size:clamp(1.5rem,2.6vw,2.3rem);line-height:1.18;letter-spacing:-.02em;font-variation-settings:"opsz" 144;max-width:24em;margin-top:18px;color:var(--ink)}
+.trust__l{margin-top:clamp(24px,3vw,40px);border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.trust__l li{padding:18px 20px 0 0;font-size:16px;line-height:1.45;color:rgba(15,20,25,.85)}
+.trust__l li+li{padding-left:20px;border-left:1px solid var(--hair)}
+@media (max-width:760px){
+  .trust__l{grid-template-columns:1fr}
+  .trust__l li,.trust__l li+li{padding:14px 0;border-left:0;border-bottom:1px solid var(--hair)}
+}
+.stats__note{margin-top:22px;font-size:15px;color:rgba(15,20,25,.78);max-width:36em}
+.foot__reach{border-top:1px solid var(--hair-d);padding-top:20px}
+.foot__reach p:not(.label){color:var(--on-dark);font-size:16px;padding:6px 0}
+.foot__reach .btn{margin-top:16px}
+.menu{height:100vh;height:100dvh;overflow-y:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.menu nav{flex:0 0 auto;margin-top:4vh}
+.menu nav a{font-size:clamp(1.9rem,6.4vw,2.3rem);padding:10px 0}
+.menu .btn{margin-top:28px;flex:0 0 auto}
