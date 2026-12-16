@@ -539,3 +539,5 @@ dialog::backdrop{background:rgba(15,20,25,.72)}
 .menu nav{flex:0 0 auto;margin-top:4vh}
 .menu nav a{font-size:clamp(1.9rem,6.4vw,2.3rem);padding:10px 0}
 .menu .btn{margin-top:28px;flex:0 0 auto}
+/* the form is two fields now, so on taller phones show its one-line promise in the freed space */
+@media (max-width:900px) and (min-height:700px){.hform p.s{display:block;margin-top:6px;font-size:14px;line-height:1.4;color:rgba(15,20,25,.78)}}
