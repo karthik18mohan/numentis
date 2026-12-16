@@ -39,10 +39,11 @@ text=re.sub(r'<script.*?</script>|<style.*?</style>','',html,flags=re.S);text=re
 words=['synergy','synergies','leverage','paradigm','ecosystem','journey','world-class','best-in-class','premium quality','value-add']
 rec('V1','No banned jargon/puffery',not [w for w in words if w in text.lower()],str([w for w in words if w in text.lower()]))
 rec('V2','No exclamation marks, no emoji in copy','!' not in text and not re.search('[\U0001F300-\U0001FAFF☀-➿]',text))
-rec('V4','Position statement verbatim','Numentis is the finance services group for businesses that take finance seriously — and the next generation of professionals who will run them.' in files['index.html'])
+_ps='Numentis is the finance services group for businesses that take finance seriously — and the next generation of professionals who will run them.'
+rec('V4','Position statement verbatim where shown (home block removed Dec 16 at Karthik\'s ask)','pos__t' not in files['index.html'] or _ps in files['index.html'])
 rec('W4','Facts present: 4 months, 6 modules, Calicut, ₹50,000, ₹40,000',all(s in re.sub(r'<[^>]+>','',html) for s in ['4 months','Calicut','₹50,000','₹40,000','practitioners']))
 rec('W5','No invented contact details (phone/email/address)',not re.search(r'\+91[ 0-9]{6,}|@[a-z]+\.[a-z]{2,}',text))
-rec('W5b','Verticals alphabetical & equal weight in footer',html.count('<li>Audit &amp; Advisory</li><li>Next</li><li>Skills Lab</li><li>Strategy &amp; Finance</li>')==2)
+rec('W5b','Verticals alphabetical & equal weight in footer',html.count('<li>Audit &amp; Advisory</li><li>Skills Lab</li><li>Strategy &amp; Finance</li>')==2)
 rec('W3a','All images have alt',all('alt="' in m for m in re.findall(r'<img[^>]*>',html)))
 rec('W3b','Reduced-motion media query present','prefers-reduced-motion' in css and 'reduce' in js)
 rec('I1','No <img> other than brand logos',all('logo-skills-lab' in m for m in re.findall(r'<img[^>]*>',html)))

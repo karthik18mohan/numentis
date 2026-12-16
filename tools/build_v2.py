@@ -68,8 +68,6 @@ DIALOG='''<dialog id="counsel" aria-labelledby="dlgT">
       <p class="s">Leave your number and a counsellor will call or WhatsApp you, in English or Malayalam.</p>
       <div class="field"><label class="label" for="fullname">Your name</label><input id="fullname" name="fullname" autocomplete="name" required></div>
       <div class="field"><label class="label" for="mobile">Mobile number (WhatsApp)</label><input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number (WhatsApp), +91" required></div>
-      <div class="field"><label class="label" for="who">You are</label><select id="who" name="who" required><option value="">Choose one</option><option>Final-year student</option><option>Graduate, looking for work</option><option>Working in accounts</option><option>Parent or guardian</option><option>Other</option></select></div>
-      <div class="field"><label class="label" for="lang">Talk to me in</label><select id="lang" name="lang"><option>English</option><option>Malayalam</option></select></div>
       <div class="field field--c"><input type="checkbox" id="consent" name="consent"><label for="consent">I agree that Numentis may contact me about this enquiry by phone, WhatsApp or email.</label></div>
       <p class="err" role="alert"></p>
       <button class="btn btn--primary" type="submit">Book counselling</button>
@@ -97,10 +95,6 @@ HERO_FORM='''<aside class="hform" id="enquire" aria-labelledby="hfT">
           <p class="s">Leave your number and a counsellor will call or WhatsApp you, in English or Malayalam.</p>
           <div class="field"><label class="label" for="h-name">Your name</label><input id="h-name" name="fullname" autocomplete="name" placeholder="Your name" required></div>
           <div class="field"><label class="label" for="h-mobile">Mobile number (WhatsApp)</label><input id="h-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile (WhatsApp), +91" required></div>
-          <div class="hform__two">
-            <div class="field"><label class="label" for="h-who">You are</label><select id="h-who" name="who" required><option value="">Choose one</option><option>Final-year student</option><option>Graduate, looking for work</option><option>Working in accounts</option><option>Parent or guardian</option><option>Other</option></select></div>
-            <div class="field"><label class="label" for="h-lang">Talk to me in</label><select id="h-lang" name="lang"><option>English</option><option>Malayalam</option></select></div>
-          </div>
           <div class="field field--c"><input type="checkbox" id="h-consent" name="consent"><label for="h-consent">I agree that Numentis may contact me about this enquiry by phone, WhatsApp or email.</label></div>
           <p class="err" role="alert"></p>
           <button class="btn btn--primary" type="submit">Book counselling <span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></button>
@@ -123,7 +117,13 @@ def footer():
       </div>
       <div class="foot__biz">
         <p class="label" style="margin-bottom:8px">Businesses</p>
-        <ul><li>Audit &amp; Advisory</li><li>Next</li><li>Skills Lab</li><li>Strategy &amp; Finance</li></ul>
+        <ul><li>Audit &amp; Advisory</li><li>Skills Lab</li><li>Strategy &amp; Finance</li></ul>
+      </div>
+      <div class="foot__reach">
+        <p class="label" style="margin-bottom:8px">Visit or ask</p>
+        <p>Classes in person in Calicut (Kozhikode).</p>
+        <p>Counselling in English or Malayalam.</p>
+        <a class="btn btn--primary" href="#" data-counsel>Book counselling</a>
       </div>
     </div>
     <div class="foot__base"><p class="label">&copy; 2026 Numentis Group</p><p class="label"><a href="/privacy">Privacy</a> &nbsp; numentis.in</p></div>
@@ -165,8 +165,9 @@ def stats(cls=''):
       <div><p class="label">Duration</p><span class="metric" data-count="4" data-suf=" months">4 months</span></div>
       <div><p class="label">Modules</p><span class="metric" data-count="6">6</span></div>
       <div><p class="label">Format</p><span class="metric sm">In person, Calicut</span></div>
-      <div><p class="label">Fee</p><span class="metric" data-count="50000" data-pre="₹">₹50,000</span></div>
-    </div>'''
+      <div><p class="label">Fee from</p><span class="metric" data-count="40000" data-pre="₹">₹40,000</span></div>
+    </div>
+    <p class="stats__note">₹50,000, or ₹40,000 if you pay the full fee at once. Instalments are available.</p>'''
 
 home=head('Numentis Skills Lab | From degree to desk.','Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one. In person in Calicut.','home')
 home+=f'''<main id="main">
@@ -191,12 +192,15 @@ home+=f'''<main id="main">
   <div class="ticker" aria-hidden="true"><div class="ticker__track">{tick}</div></div>
 </section>
 
-<section class="sec pos" aria-labelledby="posL">
+<section class="sec trust" aria-labelledby="trustL">
   <div class="wrap">
-    <div class="pos__rule" data-rule aria-hidden="true"><i></i></div>
-    <p class="label pos__l" id="posL" data-r>Brand position</p>
-    <p class="pos__t" data-em="—">Numentis is the finance services group for businesses that take finance seriously — and the next generation of professionals who will run them.</p>
-    <div class="pos__rule pos__rule--end" data-rule aria-hidden="true"><i></i></div>
+    <p class="label" id="trustL" data-r>Why Skills Lab</p>
+    <p class="trust__t" data-r>Part of Numentis, a finance-led group for audit, strategy, technology and practical finance training.</p>
+    <ul class="trust__l">
+      <li data-r>Taught by practitioners, people who do this work</li>
+      <li data-r style="--d:1">Curriculum built with the companies that hire accountants</li>
+      <li data-r style="--d:2">Real invoices, bills and returns in TallyPrime, Zoho Books and Excel</li>
+    </ul>
   </div>
 </section>
 
