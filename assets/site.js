@@ -165,4 +165,30 @@ $$('[data-voice]').forEach(function(b){b.addEventListener('click',function(){
   $$('.talk [data-voice]').forEach(function(x){x.textContent='Assistant ready, bottom right of the screen'});
 })});
 update();
+
+/* hero: sit every line of text just above a ruled line (any screen size). Measures each text block's first
+   baseline and nudges it with `translate` (no layout change); multi-line blocks use line-height = ruler pitch. */
+(function(){
+  var hero=$('.hero'),ruled=$('.hero__ruled');if(!hero||!ruled)return;
+  var SEL='.hero__eyebrow .label,.hero h1 .ln>span,.hero .hero__lead,.hero .hero__act a,.hero .hero__note';
+  function pitch(){var p=d.createElement('div');p.style.cssText='position:absolute;width:1px;height:var(--rl);visibility:hidden';hero.appendChild(p);var v=p.getBoundingClientRect().height;hero.removeChild(p);return v}
+  function snap(){
+    var els=$$(SEL).filter(function(el){return el.offsetParent!==null&&!(el.tagName==='A'&&parseFloat(getComputedStyle(el).borderTopWidth)>0)});/* boxed buttons keep their own place */
+    els.forEach(function(el){el.style.translate=''});
+    var rl=pitch();if(!rl)return;
+    var top=ruled.getBoundingClientRect().top,tke=$('.hero .ticker'),tk=tke?tke.getBoundingClientRect().top:0;
+    els.forEach(function(el){
+      var w=d.createTreeWalker(el,4),tn;while((tn=w.nextNode())&&!tn.data.trim());if(!tn)return;
+      var wr=d.createElement('x-sn'),b=d.createElement('x-sn');b.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';
+      tn.parentNode.insertBefore(wr,tn);wr.appendChild(b);wr.appendChild(tn);
+      var y=b.getBoundingClientRect().bottom-top;wr.parentNode.insertBefore(tn,wr);wr.parentNode.removeChild(wr);
+      var target=Math.round((y+3)/rl)*rl-3;/* baseline 2px above the 1px rule */
+      if(target>y&&tk&&el.getBoundingClientRect().bottom+(target-y)>tk-2)target-=rl;/* never push text into the ticker */
+      var dy=Math.round((target-y)*2)/2;if(Math.abs(dy)>.25)el.style.translate='0 '+dy+'px';
+    });
+  }
+  var t;function later(){clearTimeout(t);t=setTimeout(snap,120)}
+  snap();if(d.fonts&&d.fonts.ready)d.fonts.ready.then(snap);
+  addEventListener('load',snap);addEventListener('resize',later);addEventListener('orientationchange',later);
+})();
 })();

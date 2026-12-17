@@ -541,3 +541,6 @@ dialog::backdrop{background:rgba(15,20,25,.72)}
 .menu .btn{margin-top:28px;flex:0 0 auto}
 /* the form is two fields now, so on taller phones show its one-line promise in the freed space */
 @media (max-width:900px) and (min-height:700px){.hform p.s{display:block;margin-top:6px;font-size:14px;line-height:1.4;color:rgba(15,20,25,.78)}}
+
+/* hero text on the rules: multi-line blocks step one ruler pitch per line; site.js snaps each block onto a rule */
+@media (max-width:900px){.hero .hero__lead,.hero .hero__note{line-height:var(--rl)}.hero .hero__note{top:0}.hero .hero__sub{margin-top:8px}}
