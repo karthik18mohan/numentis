@@ -183,19 +183,16 @@ $$('[data-voice]').forEach(function(b){b.addEventListener('click',function(){
   },200);
   $$('.talk [data-voice]').forEach(function(x){x.textContent='Assistant ready, bottom right of the screen'});
 })});
-/* phone line: on phones a call button dials the number; elsewhere (or before a number exists) it opens the call panel */
+/* call button (numentis2): ask how to call: a phone call (carrier charges) or a free call in the browser */
 var cdl=$('#callDlg');
 $$('[data-call]').forEach(function(a){a.addEventListener('click',function(e){
-  var tel=(a.getAttribute('href')||'').indexOf('tel:')===0,phone=matchMedia('(pointer:coarse)').matches;
-  if(tel&&phone)return;
   e.preventDefault();
   if(cdl&&typeof cdl.showModal==='function'){closeMenu();cdl.showModal()}
 })});
 if(cdl){
-  $$('[data-close],[data-voice],[data-counsel]',cdl).forEach(function(b){b.addEventListener('click',function(){if(cdl.open)cdl.close()})});
+  $$('[data-close],[data-voice],[data-tel]',cdl).forEach(function(b){b.addEventListener('click',function(){if(cdl.open)cdl.close()})});
   cdl.addEventListener('click',function(e){if(e.target===cdl)cdl.close()});
 }
-$$('[data-clock]').forEach(function(c){var t=new Date(),h=t.getHours(),m=t.getMinutes();c.textContent=((h%12)||12)+':'+(m<10?'0':'')+m+(h<12?' am':' pm')});
 update();
 
 /* hero: sit every line of text just above a ruled line (any screen size). Measures each text block's first
