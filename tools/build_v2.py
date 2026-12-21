@@ -8,6 +8,16 @@ WHATSAPP_NUMBER='15551847712'  # WhatsApp business number, digits only with coun
 # False on skills-lab-v2 (numentis.vercel.app, the client review site): none of them. Keep each branch's value when merging.
 CONTACT_FEATURES=True
 if not CONTACT_FEATURES: VOICE_AGENT_ID=WHATSAPP_NUMBER=''
+# Phone line (skills-lab-v2-call / numentis2.vercel.app only). The number is answered by the ElevenLabs phone agent
+# agent_3701mabpvttwe4qrx4tph8204ypr. E.164 with +, e.g. '+914954000000'. Empty = the number is not bought yet:
+# the call buttons then open the call panel, which offers the in-browser call instead.
+PHONE_LINE=True
+PHONE_NUMBER=''
+def fmt_phone(n):
+    d=n.replace('+','')
+    if d.startswith('91') and len(d)==12: return f'+91 {d[2:7]} {d[7:]}'
+    if d.startswith('1') and len(d)==11: return f'+1 {d[1:4]} {d[4:7]} {d[7:]}'
+    return n
 FONTS="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=JetBrains+Mono:wght@400;500&family=Onest:wght@300..600&display=swap"
 
 def head(title,desc,page):
@@ -88,6 +98,23 @@ def talk():
     return f'<div class="talk">{"".join(b)}</div>' if b else ''
 DIALOG=DIALOG.replace('{TALK}',talk())
 
+ARR='<span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span>'
+def call_dialog():
+    if not PHONE_LINE: return ''
+    if PHONE_NUMBER:
+        num=f'''<p class="callnum"><a href="tel:{PHONE_NUMBER}">{fmt_phone(PHONE_NUMBER)}</a></p>
+    <p class="s">Call from your phone. The Numentis AI assistant answers at any hour, in English, Malayalam, Hindi or Kannada, and can book your counselling session.</p>
+    <a class="btn btn--primary" href="tel:{PHONE_NUMBER}">Call now {ARR}</a>'''
+    else:
+        num='''<p class="s">Our phone line is being set up. Until it is live, you can talk to the same AI assistant here in your browser, or leave your number for a call back.</p>'''
+    voice=f'<button type="button" class="btn btn--line" data-voice="{VOICE_AGENT_ID}">Talk in your browser instead</button>' if VOICE_AGENT_ID else ''
+    return f'''<dialog id="callDlg" class="dlg" aria-labelledby="callT">
+  <div class="dlg__top"><div><p class="label">Call Numentis</p><h2 id="callT">Call us. <em>Any hour.</em></h2></div><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
+    {num}
+    <div class="talk">{voice}<button type="button" class="btn btn--line" data-counsel>Ask for a call back</button></div>
+</dialog>
+'''
+
 HERO_FORM='''<aside class="hform" id="enquire" aria-labelledby="hfT">
         <form novalidate data-endpoint="/api/lead" data-lead>
           <p class="label">Counselling</p>
@@ -149,13 +176,16 @@ def dock():
         wa=f'<a class="dock__b" href="https://wa.me/{WHATSAPP_NUMBER}?text=Hi" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">{WA_SVG}</a>'
     else:
         wa=f'<button type="button" class="dock__b" data-counsel aria-label="Ask a counsellor to WhatsApp you" title="Ask a counsellor to WhatsApp you">{WA_SVG}</button>'
-    if VOICE_AGENT_ID:
+    if PHONE_LINE:
+        href=f'tel:{PHONE_NUMBER}' if PHONE_NUMBER else '#'
+        call=f'<a class="dock__b" href="{href}" data-call aria-label="Call Numentis, answered by AI" title="Call Numentis">{CALL_SVG}</a>'
+    elif VOICE_AGENT_ID:
         call=f'<button type="button" class="dock__b" data-voice="{VOICE_AGENT_ID}" aria-label="Talk to our AI assistant" title="Talk to our AI assistant">{CALL_SVG}</button>'
     else:
         call=f'<button type="button" class="dock__b" data-counsel aria-label="Request a call back" title="Request a call back">{CALL_SVG}</button>'
     return f'<div class="dock" role="group" aria-label="Contact">{wa}{call}</div>\n'
 
-SCRIPT=dock()+f'<script src="/assets/site.js?v={V("site.js")}" defer></script>\n</body>\n</html>\n'
+SCRIPT=dock()+call_dialog()+f'<script src="/assets/site.js?v={V("site.js")}" defer></script>\n</body>\n</html>\n'
 
 TOOLS=['TallyPrime','Zoho Books','ERP','Excel','Power BI','GST','TDS','Payroll','PF','ESI']
 tick=''.join(f'<span>{t}</span>' for t in TOOLS*2)
@@ -168,6 +198,39 @@ def stats(cls=''):
       <div><p class="label">Fee from</p><span class="metric" data-count="40000" data-pre="₹">₹40,000</span></div>
     </div>
     <p class="stats__note">₹50,000, or ₹40,000 if you pay the full fee at once. Instalments are available.</p>'''
+
+
+def phone_sec():
+    if not PHONE_LINE: return ''
+    shown=fmt_phone(PHONE_NUMBER) if PHONE_NUMBER else 'Numentis Skills Lab'
+    href=f'tel:{PHONE_NUMBER}' if PHONE_NUMBER else '#'
+    return f'''<section class="sec phl dark" id="call" aria-labelledby="phlH">
+  <div class="wrap phl__grid">
+    <div>
+      <p class="label" data-r>Call any time</p>
+      <h2 id="phlH" data-r>Call us at 9 pm. <em>Someone answers.</em></h2>
+      <p class="lead" data-r>Our phone line is answered by the Numentis AI assistant, day and night. It knows the programme, speaks your language, and books your counselling session while you are on the call.</p>
+      <ol class="phl__steps">
+        <li data-r><span class="n">01</span><div><h3>Answers every call</h3><p>Evenings, Sundays and holidays. No voicemail, no waiting.</p></div></li>
+        <li data-r style="--d:1"><span class="n">02</span><div><h3>Speaks your language</h3><p>English, Malayalam, Hindi or Kannada. It hears which one you speak.</p></div></li>
+        <li data-r style="--d:2"><span class="n">03</span><div><h3>Books your counselling</h3><p>It takes your name, uses the number you call from, and a counsellor calls you back.</p></div></li>
+      </ol>
+      <div class="phl__act" data-r><a class="btn btn--primary" href="{href}" data-call>Call Numentis {ARR}</a>'''+(f'<button type="button" class="btn btn--line" data-voice="{VOICE_AGENT_ID}">Talk in your browser</button>' if VOICE_AGENT_ID else '')+f'''</div>
+    </div>
+    <div class="phl__card" data-r style="--d:1" aria-hidden="true">
+      <p class="label">Incoming call</p>
+      <p class="phl__who">{shown}</p>
+      <p class="phl__time" data-clock>9:04 pm</p>
+      <div class="phl__wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="phl__tag label">Answered by AI</p>
+      <div class="phl__tx">
+        <p class="c">Hi, what is the fee for the course?</p>
+        <p class="a">The fee is fifty thousand rupees, or forty thousand if you pay in full. Shall I book a counselling call for you?</p>
+      </div>
+    </div>
+  </div>
+</section>
+'''
 
 home=head('Numentis Skills Lab | From degree to desk.','Practical accounts training for commerce graduates. Four months of the work an accounts office expects from day one. In person in Calicut.','home')
 home+=f'''<main id="main">
@@ -217,6 +280,7 @@ home+=f'''<main id="main">
   </div>
 </section>
 
+{phone_sec()}
 <section class="sec who">
   <div class="wrap">
     <p class="label" data-r>Who it is for</p>

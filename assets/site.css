@@ -544,3 +544,32 @@ dialog::backdrop{background:rgba(15,20,25,.72)}
 
 /* hero text on the rules: multi-line blocks step one ruler pitch per line; site.js snaps each block onto a rule */
 @media (max-width:900px){.hero .hero__lead,.hero .hero__note{line-height:var(--rl)}.hero .hero__note{top:0}.hero .hero__sub{margin-top:8px}}
+
+/* phone line section (numentis2 only) */
+.phl__grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,5vw,88px);align-items:center}
+.phl h2{font-size:clamp(2.4rem,4.32vw,3.89rem);margin-top:22px}
+.phl .lead{margin-top:20px;max-width:30em;color:rgba(250,250,247,.82)}
+.phl__steps{list-style:none;margin:36px 0 0;padding:0;border-top:1px solid rgba(250,250,247,.18)}
+.phl__steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid rgba(250,250,247,.18)}
+.phl__steps .n{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--on-dark);padding-top:4px}
+.phl__steps h3{font-size:1.35rem}
+.phl__steps p{margin-top:4px;color:rgba(250,250,247,.72);font-size:15px}
+.phl__act{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.phl__card{background:rgba(250,250,247,.04);border:1px solid rgba(250,250,247,.16);border-radius:22px;padding:28px 26px;box-shadow:0 30px 60px rgba(15,20,25,.5);max-width:400px;justify-self:end;width:100%}
+.phl__who{font-family:'JetBrains Mono',monospace;font-size:18px;margin-top:10px}
+.phl__time{font-family:'Fraunces',serif;font-size:clamp(3rem,5vw,4.2rem);line-height:1;margin-top:8px}
+.phl__wave{display:flex;align-items:center;gap:4px;height:44px;margin-top:24px}
+.phl__wave i{flex:1;background:var(--terra);border-radius:2px;height:30%;animation:phlw 1.2s ease-in-out infinite}
+.phl__wave i:nth-child(3n){animation-delay:-.3s}.phl__wave i:nth-child(3n+1){animation-delay:-.7s}.phl__wave i:nth-child(4n){animation-delay:-.5s}
+@keyframes phlw{0%,100%{height:22%}50%{height:95%}}
+.phl__tag{display:inline-block;margin-top:18px;padding:5px 10px;border:1px solid var(--terra);border-radius:4px;color:var(--paper)!important}
+.phl__tx{margin-top:20px;display:grid;gap:10px;font-size:14px}
+.phl__tx p{padding:10px 12px;border-radius:10px;max-width:92%}
+.phl__tx .c{background:rgba(250,250,247,.08)}
+.phl__tx .a{background:var(--terra);color:var(--paper);justify-self:end}
+.callnum{font-family:'JetBrains Mono',monospace;font-size:clamp(1.5rem,3vw,2rem);margin-top:16px}
+.callnum a{color:var(--ink);text-decoration:none}
+#callDlg .btn{margin-top:18px}
+#callDlg .talk .btn{margin-top:12px}
+@media (max-width:900px){.phl__grid{grid-template-columns:1fr}.phl__card{justify-self:stretch;max-width:none}}
+@media (prefers-reduced-motion:reduce){.phl__wave i{animation:none;height:60%}}

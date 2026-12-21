@@ -117,7 +117,7 @@ def main():
     host = re.sub(r'^https?://', '', SITE)
     try:
         call('PATCH', f"/agents/{state['agent_id']}", {'platform_settings': {'auth': {'enable_auth': False, 'allowlist': [
-            {'hostname': h} for h in sorted({host, 'numentis.vercel.app', 'numentis1.vercel.app', 'numentis-skills.vercel.app', 'numentis.in', 'www.numentis.in', 'localhost'})]}}})
+            {'hostname': h} for h in sorted({host, 'numentis.vercel.app', 'numentis1.vercel.app','numentis2.vercel.app', 'numentis-skills.vercel.app', 'numentis.in', 'www.numentis.in', 'localhost'})]}}})
         print('website widget allowed on', host)
     except Exception as e:
         print('WARNING: set the domain allowlist by hand (agent > Security/Advanced).\n ', e)
