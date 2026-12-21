@@ -150,10 +150,29 @@ if(dlg&&typeof dlg.showModal==='function'){
 }
 if(adLink&&hform){var r=hform.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)hform.scrollIntoView({block:'start'})}
 /* AI voice assistant (ElevenLabs): the widget script loads only after a click */
+/* phone back button: while the assistant is open, Back ends the call and closes it instead of leaving the page */
+function voiceBack(w){
+  var pushed=false,popping=false;
+  function open(){var sr=w.shadowRoot;return !!(sr&&sr.querySelector('button[aria-label="Collapse"]'))}
+  function btn(re){var sr=w.shadowRoot;return sr&&[].slice.call(sr.querySelectorAll('button')).find(function(x){return re.test(x.getAttribute('aria-label')||'')||re.test(x.textContent||'')})}
+  function check(){
+    var o=open();
+    if(o&&!pushed){history.pushState({voice:1},'');pushed=true}
+    else if(!o&&pushed&&!popping){pushed=false;if(history.state&&history.state.voice)history.back()}
+  }
+  var mo=null,t=setInterval(function(){if(w.shadowRoot){clearInterval(t);mo=new MutationObserver(check);mo.observe(w.shadowRoot,{childList:true,subtree:true})}},200);
+  addEventListener('popstate',function(){
+    if(!pushed)return;
+    pushed=false;popping=true;
+    var end=btn(/^End( call)?$/i);if(end)end.click();
+    setTimeout(function(){var c=btn(/^Collapse$/);if(c)c.click();setTimeout(function(){popping=false},300)},end?250:0);
+  });
+}
 $$('[data-voice]').forEach(function(b){b.addEventListener('click',function(){
   if(dlg&&dlg.open)dlg.close();
   if(!$('elevenlabs-convai')){
-    var w=d.createElement('elevenlabs-convai');w.setAttribute('agent-id',b.getAttribute('data-voice'));d.body.appendChild(w);
+    var w=d.createElement('elevenlabs-convai');w.setAttribute('agent-id',b.getAttribute('data-voice'));
+    w.setAttribute('avatar-image-url',location.origin+'/assets/apple-touch-icon.png');d.body.appendChild(w);voiceBack(w);
     var s=d.createElement('script');s.src='https://unpkg.com/@elevenlabs/convai-widget-embed';s.async=true;d.head.appendChild(s);
   }
   d.body.classList.add('voice-on');
